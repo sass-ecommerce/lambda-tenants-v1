@@ -1,0 +1,29 @@
+# Una entrada por función HTTP de src/functions/ (serverless-offline, solo local).
+# stream-tenants no se ejecuta en local.
+getMyTenant:
+  handler: src/functions/get-my-tenant/index.handler
+  events:
+    - httpApi:
+        path: /tenants/me
+        method: get
+
+updateMyTenant:
+  handler: src/functions/update-my-tenant/index.handler
+  events:
+    - httpApi:
+        path: /tenants/me
+        method: patch
+
+getOnboarding:
+  handler: src/functions/get-onboarding/index.handler
+  events:
+    - httpApi:
+        path: /tenants/onboarding
+        method: get
+
+createTenant:
+  handler: src/functions/create-tenant/index.handler
+  events:
+    - httpApi:
+        path: /tenants
+        method: post
