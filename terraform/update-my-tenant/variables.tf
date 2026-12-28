@@ -14,11 +14,6 @@ variable "stage" {
   type = string
 }
 
-variable "api_execution_arn" {
-  type        = string
-  description = "execution_arn de ctv-api-tenants-<env>"
-}
-
 variable "cloudfront_domain" {
   type        = string
   description = "Dominio de CloudFront de los archivos subidos (logoUrl)"
