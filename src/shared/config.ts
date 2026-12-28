@@ -20,6 +20,10 @@ export const config = {
   get tenantsTable(): string {
     return requireEnv('DYNAMODB_TABLE_TENANTS_WRITE');
   },
+  /** ctv-tbl-tenants-read-<env> (la llena lambda-event-rule-v1; solo lectura, para /store). */
+  get tenantsReadTable(): string {
+    return requireEnv('DYNAMODB_TABLE_TENANTS_READ');
+  },
   /** ctv-tbl-users-write-<env>: create-tenant comprueba que el dueño exista. */
   get usersTable(): string {
     return requireEnv('DYNAMODB_TABLE_USERS_WRITE');

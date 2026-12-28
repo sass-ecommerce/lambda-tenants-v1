@@ -2,6 +2,7 @@ STAGE: dev
 REGION: us-east-1
 # Usa las tablas, el user pool y el bus de dev reales (credenciales AWS del shell).
 DYNAMODB_TABLE_TENANTS_WRITE: ctv-tbl-tenants-write-dev
+DYNAMODB_TABLE_TENANTS_READ: ctv-tbl-tenants-read-dev
 DYNAMODB_TABLE_USERS_WRITE: ctv-tbl-users-write-dev
 # Exportarlos en el shell:
 #   COGNITO_USER_POOL_ID  ← /dev/ctv/cognito/user-pool-id

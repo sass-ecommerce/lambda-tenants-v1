@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { normalizeDomain } from './domain';
 import { ValidationError } from './errors';
 
 /**
@@ -29,15 +30,6 @@ export const parseBody = <T extends z.ZodType>(schema: T, body: unknown): z.outp
 };
 
 const DOMAIN_PATTERN = /^[a-z0-9-]+$/;
-
-/** Igual que el @Transform de CreateTenantDto: sin tildes, minúsculas, solo [a-z0-9-]. */
-export const normalizeDomain = (value: string): string =>
-  value
-    .normalize('NFD')
-    .replace(/\p{Mn}/gu, '')
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9-]/g, '');
 
 /** domain: @Transform(normalizeDomain) @IsString() @IsNotEmpty() @Matches(/^[a-z0-9-]+$/). */
 export const domainField = z
