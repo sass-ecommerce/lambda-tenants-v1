@@ -8,6 +8,7 @@ Módulo `tenants` de Chapa Tu Venta en Lambdas + DynamoDB. Reemplaza `/api/tenan
 | `PATCH /tenants/me` | `ctv-lambda-update-my-tenant-<env>-01` |
 | `GET /tenants/onboarding` | `ctv-lambda-get-onboarding-<env>-01` |
 | `POST /tenants` | `ctv-lambda-create-tenant-<env>-01` |
+| `GET /store/tenants/by-domain` (pública) | `ctv-lambda-get-store-tenant-<env>-01` |
 | stream de `ctv-tbl-tenants-write-<env>` | `ctv-lambda-stream-tenants-<env>-01` |
 
 Todas las rutas requieren `Authorization: Bearer <accessToken>` de Cognito, validado por `lambda-authorizer-v1`.
