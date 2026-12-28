@@ -12,11 +12,12 @@ Migración a serverless del módulo `tenants` de `backend-chapa-tu-venta` (Nest)
 | `update-my-tenant` | `PATCH /tenants/me` | 200, igual; body `{ logoKey?: string \| null }` |
 | `get-onboarding` | `GET /tenants/onboarding` | 200, `{ createTenant: { completed, tenant } }` |
 | `create-tenant` | `POST /tenants` | 201, `{ tenantId, name }`; body `{ name, domain }` |
+| `get-store-tenant` | `GET /store/tenants/by-domain` (pública) | 200, `{ tenantId, name, logoUrl }`; query `domain` |
 | `stream-tenants` | stream de la tabla | publica `tenant.created`, `tenant.updated`, `tenant.deleted` |
 
 Errores de negocio (los de Nest): 10 tienda no encontrada (404), 15 dominio en uso (409), 16 usuario no encontrado (404), 18 logo de otra tienda (400), 19 usuario sin tienda (403). Nuevo: 21 el usuario ya tiene tienda (409), porque el modelo admite **una tienda por usuario**.
 
-`GET /tenants/by-domain` (público, customer-web) **no está aquí**: lo sirve `lambda-users-products-v1` desde la tabla de lectura, en `ctv-api-tenants-public-<env>`.
+**Tienda pública** (`*store*`, la usa customer-web): sin token, así que nunca debe exponer datos internos. `get-store-tenant` se llama en cada visita. Lee `ctv-tbl-tenants-read-<env>`, que llena `event-rule-tenants` (`lambda-event-rule-v1`); el ítem guardado está en `test/data/store-tenants.reader.test.ts`, igual que en el contrato de ese repo. La ruta y su permiso de invocación están en `ctv-infrastructure-api-01`, no aquí.
 
 ## Estructura
 
