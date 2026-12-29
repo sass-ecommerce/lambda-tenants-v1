@@ -27,3 +27,10 @@ createTenant:
     - httpApi:
         path: /tenants
         method: post
+
+getStoreTenant:
+  handler: src/functions/get-store-tenant/index.handler
+  events:
+    - httpApi:
+        path: /store/tenants/by-domain
+        method: get

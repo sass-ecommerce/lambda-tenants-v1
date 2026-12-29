@@ -6,5 +6,6 @@ output "lambda_names" {
     module.get_onboarding.lambda_name,
     module.create_tenant.lambda_name,
     module.stream_tenants.lambda_name,
+    module.get_store_tenant.lambda_name,
   ]
 }

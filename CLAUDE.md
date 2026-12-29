@@ -12,11 +12,12 @@ Migración a serverless del módulo `tenants` de `backend-chapa-tu-venta` (Nest)
 | `update-my-tenant` | `PATCH /tenants/me` | 200, igual; body `{ logoKey?: string \| null }` |
 | `get-onboarding` | `GET /tenants/onboarding` | 200, `{ createTenant: { completed, tenant } }` |
 | `create-tenant` | `POST /tenants` | 201, `{ tenantId, name }`; body `{ name, domain }` |
+| `get-store-tenant` | `GET /store/tenants/by-domain` (pública) | 200, `{ tenantId, name, logoUrl }`; query `domain` |
 | `stream-tenants` | stream de la tabla | publica `tenant.created`, `tenant.updated`, `tenant.deleted` |
 
 Errores de negocio (los de Nest): 10 tienda no encontrada (404), 15 dominio en uso (409), 16 usuario no encontrado (404), 18 logo de otra tienda (400), 19 usuario sin tienda (403). Nuevo: 21 el usuario ya tiene tienda (409), porque el modelo admite **una tienda por usuario**.
 
-`GET /tenants/by-domain` (público, customer-web) **no está aquí**: lo sirve `lambda-users-products-v1` desde la tabla de lectura, en `/store/tenants/by-domain` de la API única.
+**Tienda pública** (`*store*`, la usa customer-web): sin token, así que nunca debe exponer datos internos. `get-store-tenant` se llama en cada visita. Lee `ctv-tbl-tenants-read-<env>`, que llena `event-rule-tenants` (`lambda-event-rule-v1`); el ítem guardado está en `test/data/store-tenants.reader.test.ts`, igual que en el contrato de ese repo. La ruta y su permiso de invocación están en `ctv-infrastructure-api-01`, no aquí.
 
 ## Estructura
 
@@ -45,7 +46,7 @@ src/
 - **POST /tenants**: una transacción escribe los 4 ítems y comprueba que el usuario exista activo en `ctv-tbl-users-write-<env>` (formato de `lambda-users-v1`). Luego pone `custom:tenantId` en Cognito (el trigger pre-token lo copia al claim `tenantId`; la app debe refrescar el token). Si Cognito falla, se deshace: la tienda queda **marcada** con `deletedAt` (no se elimina) y se liberan dominio, miembro y usuario; así el stream publica `tenant.deleted` con un `updatedAt` posterior al alta.
 - **PATCH /tenants/me**: la `logoKey` debe empezar con `<tenantId>/stores/` (la sube `lambda-storage-v1`); `logoUrl` = CloudFront + key. Sin `logoKey` solo cambia `updatedAt`, como Nest.
 - **Onboarding** se consulta en la tabla (`USER#<userId>/TENANT`), no en el token: justo después de crear la tienda el token todavía no trae `tenantId`.
-- **Eventos**: `stream-tenants` lee solo los ítems `PROFILE` (filtro del event source mapping) y publica la tienda completa `{ tenantId, domain, name, logoUrl, createdAt, updatedAt }`. Lo consume `event-rule-tenants` (lambda-users-products-v1), que guarda la fila del dominio si el `updatedAt` es más nuevo. No cambiar el contrato sin actualizar el consumidor.
+- **Eventos**: `stream-tenants` lee solo los ítems `PROFILE` (filtro del event source mapping) y publica la tienda completa `{ tenantId, domain, name, logoUrl, createdAt, updatedAt }`. Lo consume `event-rule-tenants` (lambda-event-rule-v1), que guarda la fila del dominio si el `updatedAt` es más nuevo. No cambiar el contrato sin actualizar el consumidor.
 - **Auth**: `shared/authenticated-user.ts` lee `{ sub, userId, tenantId }` del authorizer; solo en local (`IS_OFFLINE`) valida el token con `local-token.verifier.ts`.
 
 ## Comandos
