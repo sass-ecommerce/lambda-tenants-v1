@@ -1,6 +1,6 @@
 # lambda-tenants-v1
 
-Módulo `tenants` de Chapa Tu Venta en Lambdas + DynamoDB. Reemplaza `/api/tenants` del backend Nest con el mismo contrato (salvo `by-domain`, público, que está en `lambda-users-products-v1`).
+Módulo `tenants` de Chapa Tu Venta en Lambdas + DynamoDB. Reemplaza `/api/tenants` del backend Nest con el mismo contrato (`by-domain`, público, es `get-store-tenant`).
 
 | Ruta | Lambda |
 | --- | --- |
@@ -24,6 +24,6 @@ npm run dev
 
 ## Despliegue
 
-Terraform desde GitHub Actions: `develop` → dev, `staging` → staging, `main` → prod. Requiere `ctv-infraestructura-aws`, `lambda-authorizer-v1` y `lambda-users-products-v1` (consumidor de eventos) desplegados antes. La URL del API queda en el output `api_tenants_base_url`.
+Terraform desde GitHub Actions: `develop` → dev, `staging` → staging, `main` → prod. Requiere `ctv-infraestructura-aws`, `lambda-authorizer-v1` y `lambda-event-rule-v1` (consumidor de eventos) desplegados antes. La URL del API queda en el output `api_tenants_base_url`.
 
 Carga inicial desde Postgres, después del primer despliegue: `npm run backfill -- --stage dev` (simula) y luego con `--apply`.
