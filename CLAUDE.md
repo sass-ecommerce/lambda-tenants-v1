@@ -62,6 +62,6 @@ Tests: uno por función en `test/functions/<función>/` con `tenantsRepo` e `ide
 - **Una carpeta por Lambda** en `terraform/<función>/`, con el módulo compartido `sass-ecommerce/ctv-infraestructura-aws/modules/lambda` (en CI el workflow reescribe el `source` a la rama del ambiente). `terraform/main.tf` las instancia.
 - Nombres: `ctv-lambda-<función>-<env>-01`. Handler `index.handler`.
 - **Rol IAM compartido** `ctv-lambda-role-<env>`; sus permisos (tablas, stream, cola, bus, `AdminUpdateUserAttributes`) se definen en `ctv-infraestructura-aws/infra/main.tf`.
-- API REST `ctv-api-tenants-<env>` con el authorizer en todas las rutas (SSM `/<env>/ctv/lambda/authorizer-arn`). Cada Lambda HTTP solo puede ser invocada desde su método y ruta.
+- Las rutas `/admin/tenants` están en la API única, `ctv-infrastructure-api-01` (`terraform/openapi/admin/tenants.yaml`): authorizer, contrato y permiso de invocación. Orden de despliegue: primero la Lambda, después su ruta.
 - `stream-tenants`: event source mapping del stream (SSM `dynamodb/tenants-write-stream-arn`), lotes de 10, `ReportBatchItemFailures`, bisect, 10 reintentos o 1 hora, y cola de fallidos `ctv-sqs-tenants-stream-dlq-<env>` (SSM `sqs/tenants-stream-dlq-arn`).
 - State: `ctv-terraform-state-<env>`, key `lambdas/tenants/<env>/terraform.tfstate`. `develop` → dev, `staging` → staging, `main` → prod.
